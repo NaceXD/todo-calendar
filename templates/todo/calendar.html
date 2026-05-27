@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Календарь задач{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="calendar-container" class="animate-fade-in">
+    <!-- Заголовок с навигацией -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex gap-2 align-items-center">
+            <button id="prev-month" class="btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <button id="next-month" class="btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <!-- Селекторы -->
+            <select id="year-select" class="form-select form-select-sm" style="width: auto;">
+                {% for y in year_range %}
+                    <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+            <select id="month-select" class="form-select form-select-sm" style="width: auto;">
+                {% for item in months_list %}
+                    <option value="{{ item.num }}" {% if item.num == month %}selected{% endif %}>{{ item.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button id="today-btn" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1">
+            <i class="bi bi-calendar2-day"></i> Сегодня
+        </button>
+    </div>
+
+    <!-- Календарь -->
+    <div class="card p-3 shadow-sm">
+        <!-- Название месяца -->
+        <h5 class="text-center mb-3 fw-bold">
+            {{ month_name }} {{ year }}
+        </h5>
+
+        <!-- Дни недели -->
+        <div class="row text-center mb-3 week-header">
+            {% for day_name in week_days %}
+                <div class="col">
+                    {{ day_name }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Сетка дней -->
+        {% for week in calendar %}
+            <div class="row row-cols-7 g-2 text-center">
+                {% for day_obj in week %}
+                    <div class="col">
+                        {% if day_obj %}
+                            <div class="day-cell p-2 position-relative
+                                {% if day_obj.is_today %}is_today{% endif %}
+                                {% if day_obj.is_weekend %}is_weekend{% endif %}
+                                {% if day_obj.is_holiday %}is_holiday{% endif %}"
+                                data-date="{{ day_obj.day|date:'Y-m-d' }}">
+
+                                <!-- Число -->
+                                <div class="fw-bold mb-1">
+                                    {{ day_obj.day.day }}
+                                </div>
+
+                                <!-- Праздники -->
+                                {% if day_obj.holiday_icons %}
+                                    <div class="mb-1">
+                                        {% for icon in day_obj.holiday_icons %}
+                                            <span class="badge bg-danger text-white" style="font-size: 0.7rem;">
+                                                <i class="bi bi-gift"></i>
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <!-- Задачи -->
+                                {% if day_obj.has_tasks %}
+                                    <div class="task-indicator">
+                                        {% for task in tasks %}
+                                            {% if task.start_date.date == day_obj.day %}
+                                                <span class="badge text-white m-1 p-1 task-badge"
+                                                      draggable="true"
+                                                      ondragstart="dragStart(event, {{ task.id }}, '{{ day_obj.day|date:'Y-m-d' }}')"
+                                                      title="{{ task.title }}"
+                                                      data-priority="{{ task.priority }}">
+                                                    {{ task.title|truncatechars:10 }}
+                                                </span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="p-2 opacity-25"></div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Информация о дне -->
+    <div id="day-info" class="mt-4" style="display: none;">
+        <div class="card shadow-sm animate-fade-in">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0" id="selected-date"></h6>
+                <button id="close-day-info" class="btn btn-sm btn-light">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+            <div class="card-body" id="day-details">
+                <!-- Сюда подгружается информация -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления задачи -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTaskModalLabel">Добавить задачу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body" id="add-task-modal-body">
+                    <!-- Форма будет загружена через JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/calendar.js' %}"></script>
+{% endblock %}

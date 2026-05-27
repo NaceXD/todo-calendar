@@ -1,0 +1,439 @@
+/* Универсальные стили — используются везде */
+.card,
+.table,
+.form-control,
+.btn,
+.list-group,
+.alert,
+.modal-content,
+.dropdown-menu,
+.badge,
+.input-group,
+.nav-link,
+.breadcrumb,
+.progress {
+    background-color: var(--card-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--shadow);
+    transition: all 0.3s ease;
+}
+
+/* Формы и поля ввода */
+.form-control,
+.form-select,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea {
+    background-color: var(--card-bg) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+    transition: all 0.2s ease;
+}
+
+.form-control::placeholder,
+.form-select::placeholder,
+input::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 0.6;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.25) !important;
+    background-color: var(--card-bg) !important;
+    z-index: 1;
+}
+
+/* Специфичные стили для input[type=date] и input[type=time] */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    background-color: var(--card-bg) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+    padding: 0.375rem 0.75rem;
+    height: calc(1.5em + 0.75rem + 2px);
+    font-size: 1rem;
+    line-height: 1.5;
+    border-radius: 8px;
+}
+
+/* Фикс для календаря и времени в тёмной теме */
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="time"],
+[data-theme="dark"] input[type="datetime-local"] {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0 !important;
+    border-color: #404040 !important;
+}
+
+/* Улучшаем стрелки в селектах */
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 4 7 7 7-7'/%3e%3c/svg%3e");
+}
+
+[data-theme="dark"] .form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e0e0e0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 4 7 7 7-7'/%3e%3c/svg%3e");
+}
+
+/* Списки */
+.list-group {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border) !important;
+}
+
+.list-group-item {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+    border-left: none;
+    border-right: none;
+    transition: all 0.2s ease;
+}
+
+.list-group-item:first-child {
+    border-top: none;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+.list-group-item:hover {
+    background-color: var(--hover) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px var(--shadow);
+}
+
+/* Алерты */
+.alert {
+    background-color: var(--card-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px;
+}
+
+.alert-primary {
+    background-color: rgba(77, 171, 247, 0.1) !important;
+    border-color: rgba(77, 171, 247, 0.2) !important;
+    color: var(--primary) !important;
+}
+
+.alert-success {
+    background-color: rgba(25, 135, 84, 0.1) !important;
+    border-color: rgba(25, 135, 84, 0.2) !important;
+    color: var(--success) !important;
+}
+
+.alert-warning {
+    background-color: rgba(255, 193, 7, 0.1) !important;
+    border-color: rgba(255, 193, 7, 0.2) !important;
+    color: #664d03 !important;
+}
+
+.alert-danger {
+    background-color: rgba(220, 53, 69, 0.1) !important;
+    border-color: rgba(220, 53, 69, 0.2) !important;
+    color: var(--danger) !important;
+}
+
+/* Модальные окна */
+.modal-content {
+    background-color: var(--card-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px var(--shadow);
+    overflow: hidden;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--border) !important;
+    background-color: var(--card-bg) !important;
+}
+
+.modal-title {
+    color: var(--text) !important;
+    font-weight: 500;
+}
+
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Выпадающие меню */
+.dropdown-menu {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--shadow);
+    overflow: hidden;
+}
+
+.dropdown-item {
+    color: var(--text) !important;
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--hover) !important;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--primary) !important;
+    color: white !important;
+}
+
+/* Кнопки */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px var(--shadow);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-outline-primary {
+    color: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary) !important;
+    color: white !important;
+    border-color: var(--primary) !important;
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--secondary) !important;
+    color: white !important;
+}
+
+.btn-link {
+    color: var(--primary) !important;
+    text-decoration: none;
+}
+
+.btn-link:hover {
+    color: var(--primary) !important;
+    text-decoration: underline;
+}
+
+/* Бейджи */
+.badge {
+    border-radius: 6px;
+    font-weight: 500;
+    padding: 0.5em 0.75em;
+    font-size: 0.8rem;
+    vertical-align: middle;
+}
+
+.badge.bg-primary { background-color: var(--primary) !important; color: white !important; }
+.badge.bg-success { background-color: var(--success) !important; color: white !important; }
+.badge.bg-warning { background-color: var(--warning) !important; color: #000 !important; }
+.badge.bg-danger { background-color: var(--danger) !important; color: white !important; }
+.badge.bg-info { background-color: var(--info) !important; color: white !important; }
+.badge.bg-secondary { background-color: var(--secondary) !important; color: white !important; }
+.badge.bg-dark { background-color: var(--accent) !important; color: white !important; }
+
+/* Навигация */
+.nav-link {
+    color: var(--text) !important;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+}
+
+.nav-link:hover {
+    background-color: var(--hover) !important;
+    color: var(--primary) !important;
+}
+
+.nav-link.active {
+    background-color: var(--primary) !important;
+    color: white !important;
+    font-weight: 500;
+}
+
+/* Хлебные крошки */
+.breadcrumb {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+}
+
+.breadcrumb-item a {
+    color: var(--primary) !important;
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: var(--text-muted) !important;
+}
+
+/* Прогресс-бары */
+.progress {
+    height: 8px;
+    background-color: var(--border) !important;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background-color: var(--warning) !important;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease;
+}
+
+.animate-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .btn {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8125rem;
+        min-width: auto;
+    }
+
+    .list-group-item {
+        padding: 0.75rem;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 0.875rem;
+    }
+
+    .modal-dialog {
+        margin: 1rem;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+    }
+}
+
+/* Фикс для автодополнения в модальных окнах */
+.list-group.position-absolute {
+    z-index: 1060 !important;
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+/* Улучшения для печати */
+@media print {
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    .card,
+    .table,
+    .form-control,
+    .btn,
+    .list-group,
+    .alert,
+    .modal-content,
+    .dropdown-menu,
+    .badge {
+        background-color: white !important;
+        color: black !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+    }
+
+    .no-print,
+    .navbar,
+    footer,
+    .btn,
+    .modal {
+        display: none !important;
+    }
+}
+/* Улучшение видимости text-muted */
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .list-group-item .text-muted,
+[data-theme="dark"] p.text-muted {
+    color: #cccccc !important;
+    opacity: 1 !important;
+}
+
+/* Улучшение полей даты/времени */
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="time"],
+[data-theme="dark"] input[type="datetime-local"] {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0 !important;
+    border-color: #404040 !important;
+    caret-color: #4dabf7;
+}
+
+[data-theme="dark"] input[type="date"]:focus,
+[data-theme="dark"] input[type="time"]:focus,
+[data-theme="dark"] input[type="datetime-local"]:focus {
+    border-color: #4dabf7 !important;
+    box-shadow: 0 0 0 0.2rem rgba(77, 171, 247, 0.25) !important;
+    outline: none;
+}
+
+/* Плейсхолдер */
+[data-theme="dark"] input::placeholder {
+    color: #999 !important;
+}
+
+/* Цвет текста в модальных окнах */
+[data-theme="dark"] .modal-body,
+[data-theme="dark"] .modal-footer {
+    color: #e0e0e0 !important;
+}

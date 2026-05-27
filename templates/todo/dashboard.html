@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/common.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h4 class="d-flex align-items-center text-primary mb-4">
+        <i class="bi bi-person-circle me-2"></i>
+        Личный кабинет
+    </h4>
+
+    <!-- Блок "Сегодня" -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <i class="bi bi-calendar2-day me-2"></i>
+            <strong>Сегодня</strong>
+            <span class="ms-2 text-white-50">{{ today|date:"d E Y" }}</span>
+        </div>
+        <div class="card-body">
+            <!-- Фаза луны -->
+            {% if today_info.lunar_phase %}
+                <div class="alert alert-info alert-dismissible fade show mb-3 d-flex align-items-center" role="alert">
+                    <i class="bi bi-moon-stars me-2"></i>
+                    <strong>Луна:</strong> {{ today_info.lunar_phase }}
+                </div>
+            {% endif %}
+
+            <!-- Советы -->
+            {% if today_info.advice_list %}
+                <div class="alert alert-light mb-3 border-start border-info border-4">
+                    <h6 class="mb-3"><i class="bi bi-lightbulb me-2 text-warning"></i>Советы дня</h6>
+                    <ul class="mb-0 ps-4">
+                        {% for advice in today_info.advice_list %}
+                            <li class="mb-1">{{ advice.text }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <!-- Задачи на сегодня -->
+            <h6 class="text-dark mb-3">
+                <i class="bi bi-journal-check me-2"></i>
+                Задачи на сегодня
+            </h6>
+            {% if today_tasks %}
+                <div class="list-group list-group-flush mb-3">
+                    {% for task in today_tasks %}
+                        <div class="list-group-item border-0 p-3 bg-light rounded-3 mb-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <strong class="me-2">{{ task.title }}</strong>
+                                        {% if task.category %}
+                                            <span class="badge bg-secondary bg-opacity-75">{{ task.category.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if task.description %}
+                                        <p class="text-muted small mt-1 mb-0">{{ task.description|truncatewords:10 }}</p>
+                                    {% endif %}
+                                    <div class="text-muted small mt-1 d-flex flex-wrap gap-2 align-items-center">
+                                        ⏰ {{ task.start_date|time:"H:i" }} → {{ task.end_date|time:"H:i" }}
+                                        <span class="badge bg-{{ task.status }} text-white">
+                                            {{ task.get_status_display }}
+                                        </span>
+                                        <span class="badge bg-{{ task.get_priority_badge_color }} text-white">
+                                            {{ task.get_priority_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-1 ms-2">
+                                    <button class="btn btn-sm btn-outline-primary"
+                                            onclick="openEditTaskModal({{ task.id }})"
+                                            title="Редактировать">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            onclick="deleteTask({{ task.id }}, '{{ today|date:'Y-m-d' }}')"
+                                            title="Удалить">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted mb-3">Нет задач на сегодня.</p>
+            {% endif %}
+
+            <!-- Кнопки создания -->
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-primary d-flex align-items-center gap-2"
+                        data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                    <i class="bi bi-plus-circle"></i> Создать задачу
+                </button>
+                <button class="btn btn-success d-flex align-items-center gap-2"
+                        data-bs-toggle="modal" data-bs-target="#addEventModal">
+                    <i class="bi bi-gift"></i> Создать праздник
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Две колонки: Ближайшие задачи и Праздники -->
+    <div class="row g-4">
+        <!-- Ближайшие задачи -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-info text-white d-flex align-items-center">
+                    <i class="bi bi-clock-history me-2"></i>
+                    <strong>Ближайшие задачи</strong>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_tasks %}
+                        <div class="list-group list-group-flush">
+                            {% for task in upcoming_tasks %}
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ task.title }}</strong>
+                                            <div class="text-muted small">
+                                                {{ task.start_date|date:"d E" }} в {{ task.start_date|time:"H:i" }}
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-{{ task.get_priority_badge_color }} text-white">
+                                            {{ task.get_priority_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет задач на ближайшую неделю.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Ближайшие праздники -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-success text-white d-flex align-items-center">
+                    <i class="bi bi-calendar-heart me-2"></i>
+                    <strong>Ближайшие праздники</strong>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_holidays %}
+                        <div class="list-group list-group-flush">
+                            {% for holiday in upcoming_holidays %}
+                                <div class="list-group-item border-0 px-0 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ holiday.icon }} {{ holiday.title }}</strong>
+                                        <div class="text-muted small">
+                                            {{ holiday.date|date:"d E" }}
+                                            {% if holiday.days_left == 0 %}
+                                                <span class="text-success fw-bold">(сегодня)</span>
+                                            {% elif holiday.days_left == 1 %}
+                                                <span class="text-primary">(завтра)</span>
+                                            {% else %}
+                                                <span>(через {{ holiday.days_left }} дн.)</span>
+                                            {% endif %}
+                                            <br>
+                                            {% if holiday.event_type == "Государственный" %}
+                                                <span class="badge bg-state text-white">{{ holiday.event_type }}</span>
+                                            {% elif holiday.event_type == "Православный" %}
+                                                <span class="badge bg-orthodox text-white">{{ holiday.event_type }}</span>
+                                            {% else %}
+                                                <span class="badge bg-user text-white">{{ holiday.event_type }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if holiday.is_user %}
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-warning"
+                                                    onclick="editEvent({{ holiday.id }}, '{{ today|date:'Y-m-d' }}')"
+                                                    title="Редактировать">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger"
+                                                    onclick="deleteEvent({{ holiday.id }}, '{{ today|date:'Y-m-d' }}')"
+                                                    title="Удалить">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет праздников на ближайший месяц.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- === Модальные окна === -->
+
+<!-- Модальное окно: Создание задачи -->
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTaskModalLabel">Создать задачу</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" id="quick-title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea id="quick-description" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Категория</label>
+                    <input type="text" id="quick-category-name" class="form-control" placeholder="Начните вводить...">
+                    <input type="hidden" id="quick-category-id" value="">
+                    <div id="quick-category-suggestions" class="list-group position-absolute w-100" style="z-index: 1000; max-height: 200px; overflow-y: auto; display: none;"></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Приоритет</label>
+                        <select id="quick-priority" class="form-control">
+                            <option value="low">Низкий</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="high">Высокий</option>
+                            <option value="very_high">Очень высокий</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Статус</label>
+                        <select id="quick-status" class="form-control">
+                            <option value="pending">Ожидает</option>
+                            <option value="in_progress" selected>В процессе</option>
+                            <option value="completed">Завершена</option>
+                            <option value="cancelled">Отменена</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Дата задачи</label>
+                    <input type="date" id="quick-task-date" class="form-control" value="{{ today|date:'Y-m-d' }}">
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Время начала</label>
+                        <input type="time" id="quick-start-time" class="form-control" value="09:00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Время окончания</label>
+                        <input type="time" id="quick-end-time" class="form-control" value="18:00">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="submitQuickTask('{{ today|date:'Y-m-d' }}')">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно: Создание праздника -->
+<div class="modal fade" id="addEventModal" tabindex="-1" aria-labelledby="addEventModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addEventModalLabel">Создать праздник</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" id="event-title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea id="event-desc" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Тип</label>
+                    <input type="text" id="event-type" class="form-control" placeholder="Например: День рождения" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Дата</label>
+                    <input type="date" id="event-date" class="form-control" value="{{ today|date:'Y-m-d' }}">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" onclick="submitEventForm('{{ today|date:'Y-m-d' }}')">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно: Редактирование задачи -->
+<div class="modal fade" id="editTaskModal" tabindex="-1" aria-labelledby="editTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editTaskModalLabel">Редактировать задачу</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-task-id">
+                <div class="mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" id="edit-task-title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea id="edit-task-desc" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Категория</label>
+                    <input type="text" id="edit-task-category-name" class="form-control" placeholder="Начните вводить...">
+                    <input type="hidden" id="edit-task-category-id" value="">
+                    <div id="edit-category-suggestions" class="list-group position-absolute w-100" style="z-index: 1000; max-height: 200px; overflow-y: auto; display: none;"></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Приоритет</label>
+                        <select id="edit-task-priority" class="form-control">
+                            <option value="low">Низкий</option>
+                            <option value="medium">Средний</option>
+                            <option value="high">Высокий</option>
+                            <option value="very_high">Очень высокий</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Статус</label>
+                        <select id="edit-task-status" class="form-control">
+                            <option value="pending">Ожидает</option>
+                            <option value="in_progress">В процессе</option>
+                            <option value="completed">Завершена</option>
+                            <option value="cancelled">Отменена</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Дата начала</label>
+                        <input type="date" id="edit-task-start-date" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Время начала</label>
+                        <input type="time" id="edit-task-start-time" class="form-control">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Дата окончания</label>
+                        <input type="date" id="edit-task-end-date" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Время окончания</label>
+                        <input type="time" id="edit-task-end-time" class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveTaskEdit()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно: Редактирование праздника -->
+<div class="modal fade" id="editEventModal" tabindex="-1" aria-labelledby="editEventModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editEventModalLabel">Редактировать праздник</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-event-id">
+                <div class="mb-3">
+                    <label class="form-label">Название</label>
+                    <input type="text" id="edit-event-title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea id="edit-event-desc" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Тип</label>
+                    <input type="text" id="edit-event-type" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Дата</label>
+                    <input type="date" id="edit-event-date" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" onclick="saveEventEdit()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Скрытый JSON с данными задач -->
+<script type="application/json" id="dashboard-data">{{ tasks_json|safe }}</script>
+
+<!-- Подключение dashboard.js -->
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}
